@@ -11,9 +11,11 @@
 # Parts copyright (C) 1999 by id Software (http://www.idsoftware.com/)
 # SPDX-License-Identifier: GPL-2.0+
 
+import math
 import os
 import sys
 import struct
+from pathlib import Path
 
 # IHS (Intensity Hue Saturation) to RGB conversion, utility function
 #
@@ -31,7 +33,7 @@ import struct
 R2 = 1.0 / 2
 R3 = 1.0 / 3
 R6 = 1.0 / 6
-PI = 3.141592
+PI = math.pi
 
 
 def ihs_to_rgb(i, h, s):
@@ -72,6 +74,8 @@ def make_palette_new():
     for i in range(7):
         result += make_pal_range(256, (i + 1) * 256 / 7, 127, 16)
 
+    return result
+
 
 # Return palette read from named file
 
@@ -93,8 +97,8 @@ def read_palette(filename):
 
 
 def make_palette(filename):
-    if filename is None:
-        return make_palette_new
+    if not Path(filename).exists():
+        return make_palette_new()
     else:
         return read_palette(filename)
 
@@ -174,7 +178,7 @@ if len(sys.argv) < 2:
     print("Usage: %s <base filename> > playpal.lmp" % sys.argv[0])
     sys.exit(1)
 
-base_pal = read_palette(sys.argv[1])
+base_pal = make_palette(sys.argv[1])
 
 # From st_stuff.c, Copyright 1999 id Software, license GPL
 # define STARTREDPALS         1
